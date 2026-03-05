@@ -1,0 +1,648 @@
+---
+title: 'DTSC 650: Data Analytics In R'
+subtitle: 'CodeGrade Final Project Part 2'
+output: html_notebook
+editor_options:
+  chunk_output_type: inline
+---
+
+## Student Info
+
+```         
+Name: Cory Houghton 
+Term: F1 25
+Date:4 Oct 25
+```
+
+------------------------------------------------------------------------
+
+## General Instructions
+
+------------------------------------------------------------------------
+
+### Academic Integrity
+
+We expect all work conducted at Eastern University to reflect honest and ethical behavior. The primary rule for ensuring academic integrity is that all submitted work must be original and produced by the individual student.
+
+To uphold academic integrity, it is not permitted to view another student's work prior to submitting your own, nor should you provide your work to someone who has not yet submitted their work. Collaborating with other students is only allowed when seeking clarification on a topic or assignment instructions.
+
+See the syllabus for more information.
+
+### Name of File
+
+Name your assignment file **`Final_Project_Part2.qmd`**. This is a quarto "markdown" file, which has the extension ".qmd".
+
+------------------------------------------------------------------------
+
+### Instructions
+
+For the final section, you will choose four variables to explore. These four variables must be *different* than the three analyzed in Q1-10. Select one of the four variables you chose as the response variable and the other three as predictors. Be sure to read through all of the instructions for Q11-Q15 before choosing your 4 variables.
+
+Feel free to create multiple variables for Q12, Q13, and Q14, e.g. Q12a, Q12b, etc. Please make it clear, though, the distinction between each question/problem with comments, spacing, and new code chunks. If you use Q12a, b, etc., be sure to print the results by doing Q12a or print(Q12a). It is allowable to use `print()` on this part. Your answers must be clearly identifiable.
+
+Take time to tidy your code once you are finished. The easier it is for us to understand, the more credit you could receive.
+
+------------------------------------------------------------------------
+
+### Allowable packages
+
+The only allowable packages are `tidyverse`, `caret`, `Hmisc`, `lsr`, `olsrr`, `psych`, `lm.beta`, `car`, `nnet`, `corrplot`, `corrgram`, `correlationfunnel`, `DataExplorer`, `conflicted`, `ppcor`, `skimr`, `plotly`, `gridExtra`, `lmtest`, `fastDummies`, `yardstick`.
+
+-   If the allowable packages are not installed on your local computer, you'll need to do a one-time installation *from the Console Window in RStudio* for each package like this:
+
+    **`install.packages('<package name>')`**
+
+    *Do not attempt to install packages in code that you submit to CodeGrade.*
+
+-   Note: installing the entire tidyverse with `install.packages('tidyverse')` from the Console Window will save you from having to install any of the tidyverse's individual packages in the future.
+
+-   In your code, load the package's library like this: **`library(<library name>)`**
+
+------------------------------------------------------------------------
+
+### Do / Do not
+
+-   Do use tidyverse functions (e.g., dplyr verbs) for all of the questions where possible.
+
+-   Do use The Pipe, either `%>%` or `|>`.
+
+-   Do use plenty of comments throughout your code chunks so that the grader can follow your line of thinking.
+
+-   Do use the "Q Discussion:" sections provided to explain your thinking and to answer the questions.
+
+-   Do not rearrange data frame outputs unless specified by the question instructions.
+
+-   Do not create multiple copies of the BRFSS dataset in your script.
+
+-   Do have integrity and submit your own work, not the work of a classmate, an online resource, or someone else.
+
+-   Do not edit the CSV file in Excel, Numbers, Sheets, etc.
+
+------------------------------------------------------------------------
+
+### Submission
+
+You only have ONE ATTEMPT to submit Part 2 to the ACTUAL submission link! On all the other assignments, you got multiple attempts; but not on this assignment.
+
+Ensure you are ready and confident in your work before submitting.
+
+------------------------------------------------------------------------
+
+### Data Set
+
+-   These data come from the [Centers for Disease Control](www.cdc.gov)
+
+-   To answer these questions you will need to use the codebook on Brightspace, called `BRFSS_2021 Codebook`. For part 2 of the project, please note that not all of the variables listed in the codebook are included in the .csv file to be downloaded from Brightspace.
+
+-   Download the `brfss2021.csv` file from Brightspace and place it in the same folder/directory as your script file. Then in RStudio, set your Working Directory to your Source File location: in the menus choose Session \| Set Working Directory \| To Source File Location. You most likely will see some warnings after it loads due to the fact that `read_csv()` will try to guess the column type but because there are so many rows it won't read enough of them to accurately make a guess.
+
+-   You must use the `read_csv()` function when loading the .csv file. Do not use read.csv().
+
+-   Do not rename the .csv file that you download from Brightspace.
+
+-   Do not edit the .csv file.
+
+------------------------------------------------------------------------
+
+### Pipe Notation
+
+You may use the `tidyverse` pipe **`%>%`** or the new base R pipe **`|>`**. For a comparison, see [here](https://www.tidyverse.org/blog/2023/04/base-vs-magrittr-pipe/).
+
+You are expected to use pipe notation in all of the CodeGrade assignments. Although there are alternate ways to filter, subset, and summarize data sets, using the pipe creates more readable code and is an important skill to develop.
+
+------------------------------------------------------------------------
+
+### Comments vs. Discussion
+
+You should include both comments within your code chunk as well a discussion after each coded answer. Comments explain your code and your thought process; the discussion uses your code to answer the questions we've asked. We have provided "Q Discussion" sections for each question. Feel free to add more lines in the discussion section.
+
+You can also use markdown headers to organize your discussion and the outline. For more info on markdown, see [here](https://rmarkdown.rstudio.com/authoring_basics.html)
+
+------------------------------------------------------------------------
+
+### Rounding requirement
+
+Unlike Part 1, there is no rounding requirement. Use your best judgment.
+
+------------------------------------------------------------------------
+
+### Dataframe vs. Tibble
+
+Unlike Part 1, there is no dataframe requirement.
+
+------------------------------------------------------------------------
+
+## Questions and Coded Solutions
+
+------------------------------------------------------------------------
+
+### Preliminaries
+
+```{r}
+### It's always a good idea when working in RStudio to start with a clean environment. 
+
+### Clear objects from the environment memory that may be leftover from previous versions of your code or other assignments by running the following line:
+rm(list = ls())
+
+### Load the libraries you need
+
+library(tidyverse) 
+library(yardstick)
+library(lmtest)   
+library(car)  
+
+
+### Load the Data
+### Load the data file
+### Do not change this line
+brf <- read_csv("brfss2021.csv", show_col_types = FALSE)
+```
+
+------------------------------------------------------------------------
+
+## Questions
+
+------------------------------------------------------------------------
+
+### Q11
+
+Address the values of each of the variables (use the codebook for this and include your answer as comments). For instance, is "none" equal to a value other than 0? Are there extra decimals implied? Are there other values that should be excluded based on the responses they represent? How will you handle NA values? Which variable will you seek to predict from the other variables? Answer these questions in the *Q11 Discussion:* section below the code chunk. Update the dataset to account for these values for the remainder of the questions.
+
+-   You don’t need to handle outliers at this stage. You can address them later in the project, often after your exploratory analysis or visualizations. Just make sure to handle them before building your models. If you choose not to remove any outliers for any reason, be sure to explain your reasoning.
+
+```{r}
+### Do not edit the following line. It is used by CodeGrade.
+# CG Q11 # 
+
+### TYPE YOUR CODE BELOW ###
+
+## Clean up data, drop NA's and create data set with just: MENTHLTH, EXERANY2, SMOKDAY2, and GENHLTH.  I'll look at outliers in Q12
+
+brf_cleaned <- brf |>
+  mutate(
+    # Response variable.  
+    ## I am taking in all numeric values.  88 or 'none' is set to zero. 77's and 99's (Don't know/not sure and refused) are set to NA's and dealt with later.  
+    MENTHLTH = case_when(
+      MENTHLTH %in% 1:30 ~ as.numeric(MENTHLTH),
+      MENTHLTH == 88 ~ 0,                      
+      MENTHLTH %in% c(77, 99) ~ NA_real_,      
+      TRUE ~ NA_real_
+    ),
+
+    # Predictors
+    #I am keeping any value of 1 or 2.  We are setting 7's and 9's(DK/Refused) as NA's which we will deal with at the end
+    EXERANY2 = case_when(
+      EXERANY2 %in% c(1, 2) ~ EXERANY2,
+      EXERANY2 %in% c(7, 9) ~ NA,
+      TRUE ~ NA
+    ) |> factor(levels = c(1, 2), labels = c("Yes", "No")),
+    
+    ##I am keeping only 1="Every day", 2="Some days", 3="Not at all".  7's and 9's(DK/Refused) will be set to NAs to be dealt with later. We add labels and order responses 1-3.  
+    SMOKDAY2 = case_when(
+      SMOKDAY2 %in% 1:3 ~ SMOKDAY2,
+      SMOKDAY2 %in% c(7, 9) ~ NA,
+      TRUE ~ NA
+    ) |> factor(levels = 1:3,
+                 labels = c("Every day", "Some days", "Not at all"),
+                 ordered = TRUE),
+    
+     ##I am keeping values 1-5 and giving them labels that correspond with the codebook.  7's and 9's (DK/Refused) are set to NAs and will be dealt with later.  
+    GENHLTH = case_when(
+      GENHLTH %in% 1:5 ~ GENHLTH,
+      GENHLTH %in% c(7, 9) ~ NA,
+      TRUE ~ NA
+    )|> factor(levels = 1:5,
+                 labels = c("Excellent","Very good","Good","Fair","Poor"),
+                 ordered = TRUE)
+  ) |>
+  # Keep ONLY the 4 variables for df brf_cleaned
+  transmute(MENTHLTH, EXERANY2, SMOKDAY2, GENHLTH)|>
+  
+  # Drop NA observations
+  drop_na(MENTHLTH, EXERANY2, SMOKDAY2, GENHLTH)
+
+# Check results
+dim(brf_cleaned)
+slice_head(brf_cleaned, n=10)
+# Verify NA's have been removed
+total_na <- sum(is.na(c(brf_cleaned$MENTHLTH, brf_cleaned$EXERANY2, brf_cleaned$SMOKDAY2, brf_cleaned$GENHLTH)))
+cat("Remaining NA's: ", total_na)
+#View(brf_cleaned)
+```
+
+### Q11 Discussion:
+
+Your Q11 discussion goes here. Feel free to add more lines as needed.
+
+**MENTHLTH** - continuous, records \# of days respondents mental health WASN'T good. Values between 1-30. Values that need to be addressed: 77 =("Don't know/not sure"), 99=("Refused") will be set to NAs. 88 or 'No days' will be set to 0. This is set as our response variable because mental health is an important health outcome that can be reasonably predicted by phyiscal and behavioral factors such as: general health, smoking and exercise.
+
+**EXERANY2** - categorical, records if the respondent participated in any physical activity in the past month. Values 1 = "yes', 2 = 'no', 7= "Don't know/ not sure", 9 = "refused". 7 and 9 will be recorded as NA's and removed.
+
+**GENHLTH** - categorical, describes respondents general health. 1=Excellent, 2=Very good, 3 = Good, 4 = Fair, 5= Poor, 7 = Don't know/Not Sure, 9 = Refused. 7 and 9 will be set to NA's and removed.
+
+**SMOKDAY2** - categorical, describes if the respondent smokes and the frequency. 1="Every day", 2="Some days", 3="Not at all"; 7 = Don't know/Not Sure, 9 = Refused. 7's and 9's will be set to NA's and removed.
+
+**Prediction** - I will seek to predict MENTHLTH (days mental health was not good, 0–30) from EXERANY2 (exercise Y/N), SMOKDAY2 (smoking frequency), GENHLTH (Excellent-\>Poor)
+
+**Rationale** - mental health is a meaningful health outcome plausibly influenced by physical activity, smoking behavior, perceived and general health Model form: MENTHLTH \~ EXERANY2 + SMOKDAY2 + GENHLTH
+
+**Cleaning** - variables will be cleaned with dplyr verbs. Non-response/refusal responses will be converted to NA's and then removed. All values will be categorical or integers so decimal data won't be a problem.
+
+### Q12
+
+Complete exploratory analyses (for each variable) doing appropriate visualizations with ggplot2. Include visualizations that incorporate a combination of your variables within one plot. Provide an organized discussion of your observations for each of the plots in the *Q12 Discussion* section below.
+
+-   You could consider handling outliers at this step. Remember to address them before creating models, and if you decide not to remove any, be sure to explain your reasoning.
+
+```{r}
+### Do not edit the following line. It is used by CodeGrade.
+# CG Q12 # 
+
+### TYPE YOUR CODE BELOW ###
+
+# Handle potential outliers in MENTHLTH
+#Q1 <- quantile(brf_cleaned$MENTHLTH, 0.25)
+Q3 <- quantile(brf_cleaned$MENTHLTH, 0.75)
+IQR_val <- IQR(brf_cleaned$MENTHLTH)
+upper_cutoff <- Q3 + 1.5 * IQR_val ##since low #'s of poor mental health days would be valid, we will only look at high numbers.  These values are plausibly valid so they will be kept.  
+cat("MENTHLTH upper outlier cutoff (IQR rule):", round(upper_cutoff, 2), "\n")
+
+
+# Overall distribution of MENTHLTH 
+ggplot(brf_cleaned, aes(y = MENTHLTH)) +
+  geom_boxplot() +
+  labs(title = "Overall Distribution of Mentally Unhealthy Days",
+       y = "Days mental health was not good (past 30 days)") +
+  theme_minimal()
+
+# MENTHLTH by Exercise (EXERANY2)
+ggplot(brf_cleaned, aes(x = EXERANY2, y = MENTHLTH)) +
+  geom_boxplot() +
+  labs(title = "Mentally Unhealthy Days by Exercise Participation",
+       x = "Exercised in past month", y = "Mentally Unhealthy Days") +
+  theme_minimal()
+
+# MENTHLTH by Smoking (SMOKDAY2) 
+ggplot(brf_cleaned, aes(x = SMOKDAY2, y = MENTHLTH)) +
+  geom_boxplot() +
+  labs(title = "Mentally Unhealthy Days by Smoking Frequency",
+       x = "Smoking status", y = "Mentally Unhealthy Days") +
+  theme_minimal()
+
+# MENTHLTH by General Health (GENHLTH)
+ggplot(brf_cleaned, aes(x = GENHLTH, y = MENTHLTH)) +
+  geom_boxplot() +
+  labs(title = "Mentally Unhealthy Days by General Health",
+       x = "General Health (Excellent -> Poor)", y = "Mentally Unhealthy Days") +
+  theme_minimal()
+
+# Combined visualization
+ggplot(brf_cleaned, aes(x = GENHLTH, y = MENTHLTH)) +
+  geom_boxplot() +
+  facet_grid(SMOKDAY2 ~ EXERANY2) +
+  labs(title = "Mentally Unhealthy Days by General Health, Exercise, and Smoking",
+       x = "General Health (Excellent -> Poor)", y = "Mentally Unhealthy Days") +
+  theme_minimal()
+
+```
+
+### Q12 Discussion:
+
+Your Q12 discussion goes here. Feel free to add more lines as needed.
+
+**Overview**
+
+I explored the response variable (MENTHLTH: days mental health was not good in the past 30 days) and its relationship with EXERANY2 (exercise Y/N), SMOKDAY2 (smoking frequency), and GENHLTH (Excellent-\>Poor).
+
+1)  Overall distribution of MENTHLTH
+
+    • The distribution is right-skewed: most respondents report few or zero mentally unhealthy days, with a smaller group reporting high values near the 30-day maximum.
+
+    • Using the IQR rule, I flagged high-end outliers (upper_cutoff). Because the 0–30 scale reflects real self-reports (not measurement error), I kept all observations. Low numbers of reported mentally unhealhy days would be expected so they are kept.
+
+2)  MENTHLTH by EXERANY2
+
+    • Non-exercisers show a higher median and wider IQR of mentally unhealthy days than exercisers.
+
+    • This aligns with expectations: recent physical activity is associated with fewer mentally unhealthy days on average.
+
+    • Both groups are right-skewed; a small number report very high values (near 30).
+
+3)  MENTHLTH by SMOKDAY2
+
+    • There is a clear gradient: **Every day** smokers report the highest mentally unhealthy days, **Some days** are intermediate, and **Not at all** is lowest.
+
+    • Every Day \> Some Days \> Not at all
+
+    • Whiskers extend highest on Every day.
+
+4)  MENTHLTH by GENHLTH
+
+    • This is the strongest signal among predictors and supports treating GENHLTH as an ordered factor in modeling.
+
+    • There is a clear one-directional increase across categories: as general health declines from Excellent -\> Poor, both the median and the spread (IQR) of mentally unhealthy days increase.
+
+5)  Combined plot: GENHLTH × EXERANY2, faceted by SMOKDAY2
+
+    • Within each smoking group, mentally unhealthy days rise as GENHLTH declines (Excellent -\> Poor).
+
+    • Exercisers generally sit lower than non-exercisers at the same GENHLTH level, with the gap tending to be larger in poorer health categories.
+
+    • Daily smokers show the highest medians and variability across the board.
+
+**Outlier handling decision**
+
+• Using the IQR rule (Q3 + 1.5×IQR), the upper cutoff (upper_cutoff) days. Any observation MENTHLTH \> 12.5 is considered an outlier, but since these are reported values by the respondent, I am keeping all values.
+
+• Low outliers (Q1) are valid observations and not measurement errors so they are kept.\
+\
+• Because high values (25–30 days) are possible and meaningful on a 0–30 scale, I retained them.
+
+### Q13
+
+Run all of the appropriate basic descriptive statistics for each of your variables. What do these statistics reveal? Be sure to address each variable in the "Q13 Discussion" below.
+
+-   Now is the time to handle outliers if you haven’t done so already. Remember to address them before creating models, and if you decide not to remove any, be sure to explain your reasoning.
+
+```{r}
+### Do not edit the following line. It is used by CodeGrade.
+# CG Q13 # 
+
+### TYPE YOUR CODE BELOW ###
+
+# Outlier note, same decision as Q12 but I'll calculate how many observations are greater than upper_cutoff with n_flagged
+
+n_flagged <- sum(brf_cleaned$MENTHLTH > upper_cutoff)
+
+# Response (MENTHLTH): center & variability
+Q13a <- brf_cleaned |>
+  summarise(
+    n      = n(),
+    mean   = mean(MENTHLTH),
+    median = median(MENTHLTH),
+    sd     = sd(MENTHLTH),
+    IQR    = IQR(MENTHLTH),
+    min    = min(MENTHLTH),
+    max    = max(MENTHLTH)
+  )
+
+Q13a
+
+# 2) Predictors: counts & proportions
+Q13b <- bind_rows(
+  brf_cleaned |> count(EXERANY2, name = "n") |>
+    transmute(var = "EXERANY2", level = as.character(EXERANY2), n),
+  brf_cleaned |> count(SMOKDAY2,  name = "n") |>
+    transmute(var = "SMOKDAY2",  level = as.character(SMOKDAY2),  n),
+  brf_cleaned |> count(GENHLTH,   name = "n")|>
+    transmute(var = "GENHLTH",   level = as.character(GENHLTH),   n)
+) |>
+  group_by(var)|> mutate(prop = n / sum(n)) |> ungroup()
+
+
+Q13b
+
+# 3) Bivariate: MENTHLTH by GENHLTH (center + variability)
+Q13c <- brf_cleaned |>
+  group_by(GENHLTH) |>
+  summarise(
+    n      = n(),
+    median = median(MENTHLTH),
+    IQR    = IQR(MENTHLTH)
+  ) |>
+   as.data.frame()
+Q13c
+
+cat("IQR upper cutoff:", round(upper_cutoff,2), 
+    "| flagged:", n_flagged, "cases\n")
+
+```
+
+### Q13 Discussion:
+
+Your Q13 discussion goes here. Feel free to add more lines as needed.
+
+I computed summary statistics for the response (MENTHLTH) and appropriate summaries for each categorical predictor (EXERANY2, SMOKDAY2, GENHLTH). I also produced a bivariate table of MENTHLTH by GENHLTH (medians and IQRs) and reported the IQR outlier cutoff for MENTHLTH.
+
+**Response (MENTHLTH: days 0–30)**
+
+The table in Q13a reports center (mean, median) and variability (SD, IQR, range). Consistent with Q12, the mean \> median, which indicates a right-skewed distribution.
+
+**Predictors (EXERANY2, SMOKDAY2, and GENHLTH)**
+
+For EXERANY2, SMOKDAY2, GENHLTH, Q13b shows counts and proportions. These summaries confirm that group sizes are adequate for modeling.
+
+**Bivariate (MENTHLTH vs GENHLTH)**
+
+In Q13c, I summarize MENTHLTH within each GENHLTH level using median and IQR. The median and IQR of MENTHLTH increase steadily from Excellent -\> Poor, matching the combined and single-factor boxplots in Q12 and supporting the treatment of GENHLTH as an ordered factor in modeling.
+
+**Outliers**
+
+I dealt with outliers in Q12 but we verify total counts here with n_flagged. Since values of MENTHLTH \> 12.5 days are possible and not measurement errors, I still retain all observations.
+
+### Q14
+
+Run at least *3* different, appropriate regressions predicting the response variable you indicated in Q11. Include contextual interpretation of the regression coefficients for each model. Identify the best model using appropriate model diagnostics. Provide a discussion of your observations in the *Q14 Discussion* section provided below. Be organized and detailed in your discussions and commenting.
+
+-   These regressions should use different predictors. For example, the first model may use predictor A, model 2 uses predictors A & B, and model 3 uses predictors A & C and their interaction.
+
+-   Since we only have three predictors in this project, do not use backward elimination, forward elimination, or stepwise selection for your models.
+
+-   You won't be penalized if all models perform poorly. Still select the best one, justify your choice, and explain why all may have underperformed.
+
+```{r}
+### Do not edit the following line. It is used by CodeGrade.
+# CG Q14 # 
+
+### TYPE YOUR CODE BELOW ###
+
+# Fit three models 
+# M1: GENHLTH only
+m1 <- lm(MENTHLTH ~ GENHLTH, data = brf_cleaned)
+
+# M2: Add EXERANY2 and SMOKDAY2 (main effects)
+m2 <- lm(MENTHLTH ~ GENHLTH + EXERANY2 + SMOKDAY2, data = brf_cleaned)
+
+# M3: Add interaction GENHLTH × EXERANY2 (+ SMOKDAY2 main effect)
+m3 <- lm(MENTHLTH ~ GENHLTH * EXERANY2 + SMOKDAY2, data = brf_cleaned)
+
+# Coefficients
+summary(m1); summary(m2); summary(m3)
+
+# Model comparison table 
+metrics_ols <- function(model, data) {
+  data.frame(
+    model  = deparse(formula(model)),
+    rmse   = rmse_vec(truth = data$MENTHLTH, estimate = fitted(model)),
+    mae    = mae_vec (truth = data$MENTHLTH, estimate = fitted(model)),
+    adj_r2 = summary(model)$adj.r.squared,
+    AIC    = AIC(model),
+    BIC    = BIC(model)
+  )
+}
+
+
+Q14_metrics <- bind_rows(
+  metrics_ols(m1, brf_cleaned),
+  metrics_ols(m2, brf_cleaned),
+  metrics_ols(m3, brf_cleaned)
+) |> arrange(rmse)
+
+Q14_metrics
+
+# Choose "best" by lowest RMSE; break ties by lowest BIC
+best_idx <- with(Q14_metrics, order(rmse, BIC))[1]
+best_model_label <- Q14_metrics$model[best_idx]
+best_model_label
+
+# Diagnostics
+# Heteroskedasticity (p < .05 => heteroskedastic)
+bp_m1 <- bptest(m1); bp_m2 <- bptest(m2); bp_m3 <- bptest(m3)
+bp_m1; bp_m2; bp_m3
+
+# Multicollinearity (GVIF). With interactions, use type="predictor".
+vif_m2 <- car::vif(m2)                   
+vif_m3 <- car::vif(m3, type = "predictor")
+vif_m2; vif_m3
+
+
+```
+
+### Q14 Discussion:
+
+Your Q14 discussion goes here. Feel free to add more lines as needed.
+
+**Models fit (response = MENTHLTH).**
+
+**M1:** MENTHLTH \~ GENHLTH (GENHLTH treated as **ordered**; polynomial trend terms .L, .Q, …).
+
+**M2:** MENTHLTH \~ GENHLTH + EXERANY2 + SMOKDAY2 (adds **exercise** and **smoking** main effects).
+
+**M3:** MENTHLTH \~ GENHLTH\*EXERANY2 + SMOKDAY2 (tests whether the GENHLTH trend **differs by exercise**).
+
+**Coefficient interpretations (contextual).**
+
+**M1 (GENHLTH only):**
+
+o GENHLTH.L = +8.04 (p\<.001), GENHLTH.Q = +2.68 (p\<.001) -\> as general health worsens (**Excellent -\> Poor**), **mentally unhealthy days increase**, with **curvature** (larger jumps at poorer health). This confirms the ordered pattern seen in EDA.
+
+**M2 (add exercise & smoking):**
+
+o EXERANY2No = +0.384 (p\<.001) -\> **non-exercisers average \~0.4 more days** not good than exercisers, holding GENHLTH & SMOKDAY2 fixed.
+
+o SMOKDAY (ordered): Linear = −1.79, Quadratic = −0.84 (both p\<.001). With coding **Every day -\> Some days -\> Not at all**, the **negative linear** trend means **less smoking -\> fewer** mentally unhealthy days.
+
+o GENHLTH trend terms remain strong -\> perceived health is the **dominant predictor**.
+
+**M3 (add interaction GENHLTH×EXERANY2):**
+
+o GENHLTH.L:EXERANY2No = +0.509 (p=.0016), GENHLTH.Q:EXERANY2No = +0.318 (p=.026) -\> the **GENHLTH trend is slightly steeper for non-exercisers** (poor health is associated with a larger increase if you don’t exercise). Higher-order interaction pieces are not significant.
+
+**Model fit & diagnostics.**
+
+**Fit improvement:** Adj. R² rises **0.0856 -\> 0.1018** (M1-\>M2); Residual SE drops **8.76 -\> 8.68**. **M3** is **virtually identical** to M2 (Adj. R² ≈ **0.1019**, SE ≈ **8.676**) -\> the interaction adds **little practical gain**.
+
+**Heteroskedasticity:** Breusch–Pagan tests for m1/m2/m3 are all **p \< 2e−16** -\> residual variance is **non-constant**. OLS coefficients are unbiased, but **SEs/p-values may be understated**; note as a limitation.
+
+**Multicollinearity:** GVIF (or GVIF\^(1/(2·Df))) values ≈ **1.00–1.05** (and ≈1.00–1.30 with interaction) -\> **no collinearity concern**.
+
+**Best model & justification.**\
+I select **M2 (main effects)** as the best model. It **improves fit** over M1, captures the key predictors (ordered GENHLTH trend, exercise, smoking), shows **clean diagnostics** (no multicollinearity), and avoids the extra complexity of M3, whose interaction yields **negligible error reduction** despite statistical significance (expected with very large). If AIC/BIC are compared, **BIC typically favors M2** for simplicity when M3’s fit gain is minimal.
+
+**Why overall R² is modest (\~0.10).**\
+MENTHLTH is a **bounded, right-skewed, self-reported** count with many unmeasured drivers (stress, income, history, access to care). Cross-sectional data and possible zero-inflation also limit fit. Even so, the **directions** and **relative magnitudes** align with theory and the EDA.Q15
+
+### Q15
+
+Using the best model you chose in Q14, make at least *3* predictions for different individuals for your chosen response variable. Use the discussion space below to note observations about the model's predictions.
+
+-   We recommend using the `predict()` function and a dataframe with the 3 sets of values for the predictor variables you chose in Q11.
+
+-   For example, if your predictors were temperature, humidity, and wind speed, you need 3 individuals with values for each of those variables.
+
+-   Include clear contextual interpretation of those predictions in your discussion.
+
+-   Provide a valid discussion based on the predictions, addressing their reliability and any limitations of the model.
+
+```{r}
+### Do not edit the following line. It is used by CodeGrade.
+# CG Q15 # 
+
+### TYPE YOUR CODE BELOW ###
+
+# Use the best model from Q14 (M2).
+m2 <- lm(MENTHLTH ~ GENHLTH + EXERANY2 + SMOKDAY2, data = brf_cleaned)
+
+# Three example individuals covering a range of levels
+newdata <- data.frame(
+  Profile  = c("A: Excellent, exercises, non-smoker",
+               "B: Good, no exercise, some-day smoker",
+               "C: Poor, no exercise, daily smoker"),
+  GENHLTH  = factor(c("Excellent","Good","Poor"),
+                    levels = levels(brf_cleaned$GENHLTH),
+                    ordered = is.ordered(brf_cleaned$GENHLTH)),
+  EXERANY2 = factor(c("Yes","No","No"),
+                    levels = levels(brf_cleaned$EXERANY2)),
+  SMOKDAY2 = factor(c("Not at all","Some days","Every day"),
+                    levels = levels(brf_cleaned$SMOKDAY2),
+                    ordered = is.ordered(brf_cleaned$SMOKDAY2))
+)
+
+# Predictions with 95% prediction intervals (for individuals)
+pred_pi <- predict(m2, newdata = newdata, interval = "prediction", level = 0.95)
+
+Q15_predictions <- bind_cols(newdata, as.data.frame(pred_pi)) |>
+  mutate(fit_clamped = pmin(pmax(fit, 0), 30))
+
+Q15_predictions
+```
+
+### Q15 Discussion:
+
+Your Q15 discussion goes here. Feel free to add more lines as needed.
+
+**Predictions**
+
+• Profile A (Excellent, exercises, non-smoker): This profile represents the lowest-risk combination for mentally unhealthy days. The fitted value (fit) should be the smallest among the three, reflecting excellent health, exercise, and no smoking.
+
+• Profile B (Good, no exercise, some-day smoker): Expected higher mentally-unhealthy days than A due to worse health, no exercise, and some smoking.
+
+• Profile C (Poor, no exercise, daily smoker): Expected highest mentally-unhealthy days; all three predictors are aligned with worse outcomes (poorer health, no exercise, daily smoking).
+
+The table also includes 95% prediction intervals (lwr, upr) for an individual with those characteristics. Because the residual variance is large (residual SE ≈ 8.68 in Q14), intervals are wide and may exceed the 0–30 scale; the optional fit_clamped column simply shows the fitted mean clipped to that range for readability (the model itself is linear and unbounded).
+
+**Contextual interpretation**
+
+• Changing health status (from Excellent to Poor) has the largest impact on predicted days—consistent with the strong ordered trend found in Q12–Q14.
+
+• Smoking shows an ordered effect: moving Every day -\> Not at all reduces predicted days (captured by the ordered trend terms in M2).
+
+**Reliability & limitations**
+
+• Bounded outcome: MENTHLTH is a 0–30 count, while OLS is unbounded
+
+• Cross-sectional & self-report: Predictions reflect associations, not causality, and may miss unobserved drivers (stress, income, care access).
+
+• Group averages: Predictions are means for people with those characteristics; individual experiences can differ substantially (wide PIs).
+
+**Bottom line**
+
+The model predicts the fewest mentally-unhealthy days for excellent health + exercise + non-smoker (Profile A) and the most for poor health + no exercise + daily smoking (Profile C), with Profile B in between—exactly matching the patterns established in the data analysis and regressions.
+
+------------------------------------------------------------------------
+
+# Before submitting to Code Grade:
+
+1)  Clear objects from your environment. Click the broom in the Environment pane in the top right. This will erase any variables (like Q11, Q12) that you've stored.
+
+2)  Rerun all your code. You can click the "Run" option above in this script pane (top right of notebook), then select "Run all". You should have all the variables stored again in the environment pane, and you should see no red error messages in the console below.
+
+3)  **Important**: You only have ONE ATTEMPT to submit Part 2 to the ACTUAL submission link! Ensure you are ready and confident in your work before submitting.
+
+4)  Reread all the directions and questions and make sure you addressed each part carefully, clearly, and thoughtfully.
+
+------------------------------------------------------------------------
+
+This material is for enrolled students' academic use only and protected under U.S. Copyright Laws. This content must not be shared outside the confines of this course, in line with Eastern University's academic integrity policies. Unauthorized reproduction, distribution, or transmission of this material, including but not limited to posting on third-party platforms like GitHub, is strictly prohibited and may lead to disciplinary action. You may not alter or remove any copyright or other notice from copies of any content taken from BrightSpace or Eastern University's website.
+
+© Copyright Notice 2024, Eastern University - All Rights Reserved
